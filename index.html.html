@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMSA 300 | Radioactivity CBT</title>
+<style>
+  :root { --ink:#111; --line:#dedede; --green:#16803c; --green-bg:#e7f6ec; --red:#c62828; --red-bg:#fdeaea; --blue:#1459b8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:16px/1.5 Arial, Helvetica, sans-serif; }
+  .app { max-width:850px; margin:0 auto; padding:24px 18px 40px; }
+  header { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px; }
+  .brand { font-size:13px; letter-spacing:1.5px; font-weight:700; color:#555; }
+  h1 { margin:5px 0 2px; font-size:clamp(23px,4vw,30px); }
+  .subtitle { color:#666; font-size:14px; }
+  .topline { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+  .counter { font-weight:700; }
+  .progress { height:5px; background:#eee; border-radius:10px; overflow:hidden; margin-bottom:22px; }
+  .progress > div { height:100%; background:#111; width:5%; transition:width .2s; }
+  .question { font-size:20px; font-weight:600; margin:0 0 20px; white-space:pre-line; }
+  .options { display:grid; gap:11px; }
+  .option { display:flex; align-items:flex-start; gap:12px; width:100%; padding:14px 15px; background:#fff; border:1px solid #ccc; border-radius:8px; text-align:left; color:#111; font:inherit; cursor:pointer; transition:background .15s,border .15s; }
+  .option:hover:not(:disabled) { border-color:#111; background:#fafafa; }
+  .letter { flex:0 0 27px; height:27px; display:grid; place-items:center; border:1px solid #bbb; border-radius:50%; font-size:14px; font-weight:700; }
+  .option.correct { border-color:var(--green); background:var(--green-bg); color:#125c2c; }
+  .option.correct .letter { border-color:var(--green); background:var(--green); color:white; }
+  .option.wrong { border-color:var(--red); background:var(--red-bg); color:#8b1717; }
+  .option.wrong .letter { border-color:var(--red); background:var(--red); color:white; }
+  .option:disabled { cursor:default; opacity:1; }
+  .solution-toggle { margin-top:18px; color:var(--blue); background:none; border:0; padding:0; font-size:15px; font-weight:700; cursor:pointer; text-decoration:underline; }
+  .solution { display:none; margin-top:10px; color:var(--blue); background:#f3f7ff; border-left:3px solid var(--blue); padding:11px 13px; border-radius:4px; }
+  .solution.show { display:block; }
+  .nav { display:flex; justify-content:space-between; gap:12px; margin:25px 0 24px; }
+  .nav button, .retry { background:#111; color:#fff; border:1px solid #111; border-radius:7px; padding:11px 18px; font-weight:700; cursor:pointer; }
+  .nav button:disabled { background:#eee; color:#888; border-color:#eee; cursor:default; }
+  .numbers-title { font-size:13px; font-weight:700; color:#555; margin-bottom:10px; }
+  .numbers { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:7px; }
+  .num { background:#fff; color:#111; border:1px solid #bbb; border-radius:5px; padding:8px 0; cursor:pointer; font-size:14px; }
+  .num.current { border:2px solid #111; font-weight:700; }
+  .num.answered { background:#eee; border-color:#999; }
+  .num.correct { background:var(--green-bg); color:var(--green); border-color:var(--green); }
+  .num.wrong { background:var(--red-bg); color:var(--red); border-color:var(--red); }
+  .finish { display:none; text-align:center; padding:60px 15px; }
+  .score { font-size:clamp(42px,10vw,68px); font-weight:800; letter-spacing:-2px; }
+  .encouragement { margin:12px 0 24px; font-size:17px; }
+  @media(max-width:480px) { .app{padding:18px 13px 30px;} .question{font-size:18px;} .numbers{grid-template-columns:repeat(5,minmax(0,1fr));} .option{padding:12px;} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">EMSA 300 · UTME PHYSICS</div>
+    <h1>Radioactivity CBT</h1>
+    <div class="subtitle">20 questions · Select one answer for each question</div>
+  </header>
+
+  <main id="quiz">
+    <div class="topline"><span class="counter" id="counter">Question 1 of 20</span><span id="answeredCount">0 answered</span></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <section>
+      <p class="question" id="questionText"></p>
+      <div class="options" id="options"></div>
+      <button class="solution-toggle" id="solutionToggle" type="button">See solution</button>
+      <div class="solution" id="solutionText"></div>
+    </section>
+    <div class="nav">
+      <button id="prevBtn" type="button">← Previous</button>
+      <button id="nextBtn" type="button">Next →</button>
+    </div>
+    <div class="numbers-title">QUESTION OUTLINE</div>
+    <div class="numbers" id="numbers"></div>
+  </main>
+  <section class="finish" id="finish">
+    <div class="score" id="score"></div>
+    <div class="encouragement" id="encouragement"></div>
+    <button class="retry" id="retry" type="button">Try again</button>
+  </section>
+</div>
+<script>
+const bank = [
+ {q:"²³₁₁Na + X → ²⁰₉F + ⁴₂He\\nWhat particle is X in the reaction above?",o:["Neutron","Alpha","Gamma","Beta"],a:0,s:"Balance mass and atomic numbers: X has mass number 1 and atomic number 0, so it is a neutron."},
+ {q:"A certain radioactive source emits radiations that were found to be deflected by both magnetic and electric fields. The radiations are",o:["X-rays","Beta rays","Gamma rays","Ultra-violet rays"],a:1,s:"Beta rays are charged particles, so electric and magnetic fields deflect them."},
+ {q:"Gamma rays are produced when",o:["High velocity electrons are abruptly stopped in metals","Energy changes occur within the nuclei of atoms","Energy changes occur within the electronic structure of atoms","Electrons are deflected in very strong magnetic fields"],a:1,s:"Gamma rays arise from energy transitions within an atomic nucleus."},
+ {q:"A radioisotope of ²³⁵₉₂U emits four alpha particles and three beta particles. The mass number and atomic number of the resulting element respectively are",o:["219 and 87","84 and 223","223 and 87","219 and 81"],a:0,s:"Four alpha emissions reduce A by 16 and Z by 8; three beta-minus emissions raise Z by 3, giving A = 219 and Z = 87."},
+ {q:"Which of the following particles CANNOT be deflected by both electric and magnetic fields?",o:["Gamma rays","Alpha particles","Wave particles","Beta particles"],a:0,s:"Gamma rays have no electric charge, so electric and magnetic fields do not deflect them."},
+ {q:"Natural radioactivity consists of the emission of",o:["α-particles and β-rays","α-particles and X-rays","α-particles, β-rays and γ-rays","γ-rays and X-rays"],a:2,s:"Natural radioactive decay may emit alpha particles, beta particles and gamma radiation."},
+ {q:"Which statements about radioactivity are true?\\nI. Alpha particle is positively charged\\nII. Beta particle is negatively charged\\nIII. Gamma ray is neutral\\nIV. Beta particle has the same mass as helium atom\\nV. Gamma ray is charged",o:["I, II, III and IV only","I, II and III only","IV and V only","I, II and V only"],a:1,s:"I, II and III are true; beta particles are light electrons and gamma rays are uncharged."},
+ {q:"An isotope has an initial activity of 120 Bq. Six days later its activity is 15 Bq. What is its half-life?",o:["3 days","2 days","1 day","4 days"],a:1,s:"Activity falls 120 → 60 → 30 → 15 in three half-lives, so 6 ÷ 3 = 2 days per half-life."},
+ {q:"The mass number of a nucleus is the",o:["Total number of its protons and neutrons","Number of its protons","Mass of its electrons","Total number of its protons and electrons"],a:0,s:"Mass number is the total number of nucleons: protons plus neutrons."},
+ {q:"Which statements are TRUE of isotopes?\\nI. They have the same chemical properties because neutral atoms have the same number of electrons.\\nII. Isotopes are normally separated using physical properties.\\nIII. They have the same number of protons in their nuclei.",o:["I and II only","I and III only","II and III only","I, II and III"],a:3,s:"All are true: isotopes share atomic number and electron arrangement but differ in neutron number and some physical properties."},
+ {q:"The symbol ⁰₋₁X is used to represent which particle?",o:["Proton","Neutron","Electron","Atom"],a:2,s:"A beta-minus particle is an electron, represented by ⁰₋₁e."},
+ {q:"The particle emitted when ³⁹₁₉K decays to ³⁹₁₈Ar is",o:["Gamma","Beta","Electron","Alpha"],a:1,s:"The atomic number decreases by one with unchanged mass number, indicating beta-plus decay (a positron), classified as beta radiation."},
+ {q:"Which is a correct statement about alpha radiation?",o:["It is a negatively charged electron.","It is a helium nucleus containing two protons and two neutrons.","It has no mass and no charge.","It is an electromagnetic wave."],a:1,s:"An alpha particle is a helium-4 nucleus with two protons and two neutrons, carrying a +2 charge."},
+ {q:"Isotopes of the same element have the same",o:["Mass number","Number of neutrons","Atomic number","Nuclear mass"],a:2,s:"Isotopes have the same atomic number (proton count) but different numbers of neutrons."},
+ {q:"Which statement about radioactive decay is correct?",o:["Radioactive decay is affected by temperature.","Radioactive decay is affected by pressure.","Radioactive decay is spontaneous and random.","Radioactive decay can be stopped by chemical reactions."],a:2,s:"Radioactive decay occurs spontaneously and randomly and is essentially unaffected by ordinary physical or chemical conditions."},
+ {q:"An alpha particle is identical to",o:["A hydrogen nucleus","A helium nucleus","An electron","A neutron"],a:1,s:"An alpha particle is the nucleus of a helium-4 atom."},
+ {q:"During beta-minus decay, the atomic number of the daughter nucleus",o:["Decreases by one","Increases by one","Remains unchanged","Decreases by two"],a:1,s:"In beta-minus decay a neutron becomes a proton, increasing the nucleus's atomic number by one."},
+ {q:"Which radiation has the greatest penetrating power?",o:["Alpha particles","Beta particles","Gamma rays","Protons"],a:2,s:"Gamma rays are the most penetrating of the common alpha, beta and gamma emissions."},
+ {q:"Which radiation has the greatest ionizing power?",o:["Alpha particles","Beta particles","Gamma rays","X-rays"],a:0,s:"Alpha particles have the greatest ionizing power because they are relatively massive and carry a +2 charge."},
+ {q:"The spontaneous disintegration of an unstable atomic nucleus with the emission of radiation is known as",o:["Nuclear fusion","Nuclear fission","Radioactivity","Ionization"],a:2,s:"Radioactivity is the spontaneous disintegration of unstable nuclei with the emission of radiation."}
+];
+let order=[], current=0, answers={};
+const $ = id => document.getElementById(id);
+function shuffle(){ order=[...Array(bank.length).keys()]; for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];} }
+function render(){
+ const item=bank[order[current]], chosen=answers[order[current]];
+ $("counter").textContent=`Question ${current+1} of ${bank.length}`;
+ $("answeredCount").textContent=`${Object.keys(answers).length} answered`;
+ $("progressBar").style.width=`${(current+1)/bank.length*100}%`;
+ $("questionText").textContent=item.q;
+ $("options").innerHTML="";
+ item.o.forEach((opt,i)=>{
+   const b=document.createElement("button"); b.type="button"; b.className="option"; b.disabled=chosen!==undefined;
+   b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span>${opt}</span>`;
+   if(chosen!==undefined){if(i===item.a)b.classList.add("correct");if(i===chosen&&chosen!==item.a)b.classList.add("wrong");}
+   b.addEventListener("click",()=>{if(answers[order[current]]===undefined){answers[order[current]]=i;render();}});
+   $("options").appendChild(b);
+ });
+ $("solutionToggle").textContent="See solution";
+ $("solutionText").textContent=item.s; $("solutionText").classList.remove("show");
+ $("prevBtn").disabled=current===0;
+ $("nextBtn").textContent=current===bank.length-1?"Finish test →":"Next →";
+ $("numbers").innerHTML="";
+ order.forEach((id,pos)=>{
+   const n=document.createElement("button"); n.type="button"; n.className="num"; n.textContent=pos+1;
+   if(pos===current)n.classList.add("current");
+   if(answers[id]!==undefined){n.classList.add("answered");n.classList.add(answers[id]===bank[id].a?"correct":"wrong");}
+   n.addEventListener("click",()=>{current=pos;render();}); $("numbers").appendChild(n);
+ });
+}
+$("solutionToggle").addEventListener("click",()=>{$("solutionText").classList.toggle("show");$("solutionToggle").textContent=$("solutionText").classList.contains("show")?"Hide solution":"See solution";});
+$("prevBtn").addEventListener("click",()=>{if(current>0){current--;render();}});
+$("nextBtn").addEventListener("click",()=>{if(current<bank.length-1){current++;render();}else finish();});
+function finish(){
+ const correct=order.reduce((sum,id)=>sum+(answers[id]===bank[id].a?1:0),0);
+ const percent=Math.round(correct/bank.length*100);
+ $("quiz").style.display="none"; $("finish").style.display="block";
+ $("score").textContent=`${percent}%`;
+ $("encouragement").textContent=percent<95?"Keep practicing. Review the solutions and try again to reach 95% or above.":"";
+}
+$("retry").addEventListener("click",()=>{answers={};current=0;shuffle();$("finish").style.display="none";$("quiz").style.display="block";render();});
+shuffle();render();
+</script>
+</body>
+</html>
