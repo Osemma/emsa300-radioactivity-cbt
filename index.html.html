@@ -117,6 +117,9 @@ function render(){
    $("options").appendChild(b);
  });
  $("solutionToggle").textContent="See solution";
+ $("solutionToggle").disabled=chosen===undefined;
+ $("solutionToggle").style.opacity=chosen===undefined?"0.45":"1";
+ $("solutionToggle").style.cursor=chosen===undefined?"default":"pointer";
  $("solutionText").textContent=item.s; $("solutionText").classList.remove("show");
  $("prevBtn").disabled=current===0;
  $("nextBtn").textContent=current===bank.length-1?"Finish test →":"Next →";
@@ -128,7 +131,7 @@ function render(){
    n.addEventListener("click",()=>{current=pos;render();}); $("numbers").appendChild(n);
  });
 }
-$("solutionToggle").addEventListener("click",()=>{$("solutionText").classList.toggle("show");$("solutionToggle").textContent=$("solutionText").classList.contains("show")?"Hide solution":"See solution";});
+$("solutionToggle").addEventListener("click",()=>{if(answers[order[current]]===undefined)return;$("solutionText").classList.toggle("show");$("solutionToggle").textContent=$("solutionText").classList.contains("show")?"Hide solution":"See solution";});
 $("prevBtn").addEventListener("click",()=>{if(current>0){current--;render();}});
 $("nextBtn").addEventListener("click",()=>{if(current<bank.length-1){current++;render();}else finish();});
 function finish(){
